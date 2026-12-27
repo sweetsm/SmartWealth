@@ -1,129 +1,278 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr-CA">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Tableau de bord boursier : recherche d'actions, graphiques, actualités et suivi de portefeuille.">
-    <title>✨ Mon Espace Finance Zen</title>
-    <link rel="stylesheet" href="styles.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://www.alphavantage.co; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="no-referrer">
+    <title>SmartWealth | Portfolio analytics and decision support</title>
+    <meta name="description" content="Portfolio analytics in the browser: performance, risk, diversification, scenarios and data quality. Public demo with simulated data.">
+    <meta name="author" content="Marwa Houmayed">
+    <link rel="canonical" href="https://sweetsm.github.io/SmartWealth/">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="SmartWealth: portfolio analytics and decision support">
+    <meta property="og:description" content="Performance, risk, scenarios and explainable findings. Public demo with simulated data.">
+    <meta property="og:url" content="https://sweetsm.github.io/SmartWealth/">
+    <meta property="og:image" content="https://sweetsm.github.io/SmartWealth/docs/screenshots/social.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#2c1d42">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <script src="src/ui/theme.js"></script>
+    <link rel="preload" href="assets/fonts/bodoni-moda.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/base.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/charts.css">
+    <link rel="stylesheet" href="styles/lab.css">
+    <link rel="stylesheet" href="styles/report.css">
+    <script type="module" src="src/ui/app.js"></script>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <button id="themeToggle" class="theme-toggle" aria-label="Changer de thème">
-                <span class="sun">☀️</span>
-                <span class="moon">🌙</span>
+    <noscript>SmartWealth fonctionne avec JavaScript. / SmartWealth needs JavaScript.</noscript>
+    <a class="skip" href="#main" data-t="skip"></a>
+
+    <header class="spine">
+        <a class="mark" href="#summary" aria-label="SmartWealth">
+            <svg viewBox="0 0 64 64" class="monogram" aria-hidden="true"><use href="#monogram"></use></svg>
+            <span class="wordmark">SmartWealth</span>
+        </a>
+        <nav id="chapters" class="chapters" data-a-label="navLabel">
+            <span class="thread" aria-hidden="true"></span>
+            <a href="#summary"><span data-a="navSummary"></span><span class="datum" id="datum-summary"></span></a>
+            <a href="#decision"><span data-a="nav.decision"></span><span class="datum" id="datum-decision"></span></a>
+            <a href="#performance" class="part"><span data-a="navPerformance"></span><span class="datum" id="datum-performance"></span></a>
+            <a href="#indicators"><span data-a="navIndicators"></span><span class="datum" id="datum-indicators"></span></a>
+            <a href="#risk"><span data-a="navRisk"></span><span class="datum" id="datum-risk"></span></a>
+            <a href="#diversification"><span data-a="navDiversification"></span><span class="datum" id="datum-diversification"></span></a>
+            <a href="#lab" class="part"><span data-a="nav.lab"></span><span class="datum" id="datum-lab"></span></a>
+            <a href="#quality" class="part"><span data-a="navQuality"></span><span class="datum" id="datum-quality"></span></a>
+            <a href="#portfolio"><span data-a="navPortfolio"></span><span class="datum" id="datum-portfolio"></span></a>
+            <a href="#export"><span data-a="nav.export"></span><span class="datum" id="datum-export"></span></a>
+        </nav>
+        <div class="controls">
+            <button type="button" id="language"></button>
+            <button type="button" id="theme" data-t-label="theme">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 3.5a8.5 8.5 0 0 1 0 17z"></path></svg>
             </button>
-            <h1>✨ Mon Espace Finance Zen ✨</h1>
-            <p class="subtitle">Investissez avec sérénité et élégance</p>
-        </header>
+        </div>
+    </header>
 
-        <main>
-            <div id="demoBanner" class="demo-banner" role="status" hidden></div>
+    <div class="page">
+        <div class="source" id="source">
+            <div class="modes" role="group" data-t-label="modeLabel">
+                <button type="button" data-mode="demo" data-t="modeDemo"></button>
+                <button type="button" data-mode="live" data-t="modeLive"></button>
+            </div>
+            <p id="notice"></p>
+        </div>
 
-            <!-- Section de recherche -->
-            <section class="search-section">
-                <h2>🔍 Découvrir une action</h2>
-                <div class="search-box">
-                    <label for="stockSearch" class="visually-hidden">Symbole de l'action</label>
-                    <input
-                        type="text"
-                        id="stockSearch"
-                        placeholder="Entrez un symbole (ex: AAPL, MSFT, GOOGL)"
-                    >
-                    <button id="searchBtn">Rechercher</button>
+        <div class="toolbar" id="toolbar" hidden>
+            <div id="periods" class="periods" role="group" data-a-label="period"></div>
+            <button type="button" id="selection" class="selection" hidden></button>
+            <details class="assume" id="assume">
+                <summary><span data-a="assume"></span> <span id="assumeNow" class="assume-now"></span></summary>
+                <div class="assume-panel">
+                    <label><span data-t="baseCurrency"></span>
+                        <select id="baseCurrency"><option>USD</option><option>CAD</option></select></label>
+                    <label><span data-a="riskFree"></span><input id="riskFree" inputmode="decimal" autocomplete="off" aria-describedby="riskFreeHelp"></label>
+                    <p id="riskFreeHelp" class="help"></p>
+                    <p class="help" data-a="assumeFixed"></p>
                 </div>
-                <div id="searchMessage" aria-live="polite"></div>
-                <div id="searchResults"></div>
-                <div id="chartContainer" style="display: none;">
-                    <h3 class="chart-title">📈 Évolution du Prix (30 derniers jours)</h3>
-                    <canvas id="stockChart"></canvas>
-                    <p id="chartMessage" class="chart-message"></p>
+            </details>
+        </div>
+
+        <main id="main">
+            <section id="summary" class="hero" tabindex="-1">
+                <div class="hero-text" aria-live="polite">
+                    <h1 id="headline"></h1>
+                    <div id="heroNote" class="hero-note"></div>
+                    <ul id="errors" class="errors" hidden></ul>
                 </div>
-            </section>
-
-            <!-- Mon portefeuille -->
-            <section class="portfolio-section" id="portfolioSection">
-                <h2>💎 Mon Portefeuille Personnel</h2>
-
-                <form id="positionForm" class="position-form" novalidate>
-                    <div class="input-group">
-                        <label for="posSymbol">Symbole</label>
-                        <input type="text" id="posSymbol" placeholder="Ex: AAPL" autocomplete="off">
+                <figure class="print" id="print">
+                    <div id="fingerprint" class="fingerprint"></div>
+                    <figcaption id="printKey" class="print-key"></figcaption>
+                </figure>
+                <section id="keyPanel" class="connect" aria-labelledby="connectTitle" hidden>
+                    <div class="connect-story">
+                        <h2 id="connectTitle" data-a="connect.title"></h2>
+                        <p data-a="connect.intro"></p>
+                        <ol id="connectSteps" class="connect-steps"></ol>
                     </div>
-                    <div class="input-group">
-                        <label for="posShares">Quantité</label>
-                        <input type="text" id="posShares" inputmode="decimal" placeholder="Ex: 10">
-                    </div>
-                    <div class="input-group">
-                        <label for="posPrice">Prix d'achat ($ US)</label>
-                        <input type="text" id="posPrice" inputmode="decimal" placeholder="Optionnel" title="Laissez vide pour utiliser le prix actuel">
-                    </div>
-                    <button type="submit" class="add-position-btn">➕ Ajouter</button>
-                </form>
-                <div id="portfolioMessage" aria-live="polite"></div>
-
-                <div id="portfolioSummary"></div>
-
-                <div class="portfolio-layout">
-                    <div id="portfolioList">
-                        <p class="empty-state">Votre espace est vide. Ajoutez vos premières actions ✨</p>
-                    </div>
-                    <div id="allocationContainer" class="allocation-container" hidden>
-                        <h3 class="chart-title">🥧 Répartition</h3>
-                        <canvas id="allocationChart" aria-label="Répartition du portefeuille par action" role="img"></canvas>
-                    </div>
-                </div>
-
-                <button id="clearPortfolioBtn" class="secondary-btn">Réinitialiser le portefeuille</button>
-            </section>
-
-            <!-- Section de comparaison -->
-            <section class="comparison-section">
-                <h2>🌸 Comparer mes actions</h2>
-                <div id="comparisonArea">
-                    <p class="empty-state">Sélectionnez des actions pour les comparer en douceur</p>
-                </div>
-            </section>
-
-            <!-- News financières -->
-            <section class="news-section">
-                <h2>📰 Actualités Financières</h2>
-                <div class="news-container">
-                    <p class="empty-state">Recherchez une action pour voir ses actualités récentes ✨</p>
-                </div>
-            </section>
-
-            <!-- Calculateur d'investissement -->
-            <section class="calculator-section">
-                <h2>✨ Calculateur d'Investissement</h2>
-                <p class="section-intro">Simulez un achat avant de l'ajouter à votre portefeuille.</p>
-                <div class="calculator-container">
-                    <div class="calculator-inputs">
-                        <div class="input-group">
-                            <label for="calcSymbol">Symbole de l'action</label>
-                            <input type="text" id="calcSymbol" placeholder="Ex: AAPL">
+                    <form id="keyForm" class="connect-form" novalidate>
+                        <div class="key-field">
+                            <label for="keyInput" data-t="keyLabel"></label>
+                            <input id="keyInput" type="password" autocomplete="off" spellcheck="false" aria-describedby="keyRejected keyBudget">
+                            <button type="button" id="keyShow" aria-controls="keyInput" aria-pressed="false"></button>
                         </div>
-                        <div class="input-group">
-                            <label for="calcShares">Nombre d'actions</label>
-                            <input type="number" id="calcShares" placeholder="Ex: 10" min="1">
-                        </div>
-                        <button id="calculateBtn" class="calc-btn">💰 Calculer l'investissement</button>
-                    </div>
-                    <div id="calculatorResults" class="calculator-results"></div>
+                        <p id="keyRejected" class="warning" role="alert" data-a="connect.rejected" hidden></p>
+                        <fieldset class="keep">
+                            <legend data-a="connect.keepTitle"></legend>
+                            <label><input type="radio" name="keep" id="keySession" checked><span class="keep-name" data-a="connect.session.0"></span><span class="sub" data-a="connect.session.1"></span></label>
+                            <label><input type="radio" name="keep" id="keyRemember" aria-describedby="keyWarning"><span class="keep-name" data-a="connect.remember.0"></span><span class="sub" data-a="connect.remember.1"></span></label>
+                        </fieldset>
+                        <p id="keyWarning" class="warning" role="alert" hidden data-t="keyWarning"></p>
+                        <button type="submit" class="button" data-t="keySave"></button>
+                        <p id="keyBudget" class="help"></p>
+                    </form>
+                </section>
+            </section>
+
+            <section id="decision" class="decision" data-result tabindex="-1" aria-labelledby="decisionTitle">
+                <div class="decision-head"><h2 id="decisionTitle" data-d="title"></h2><p data-d="intro"></p></div>
+                <div id="findings" class="findings"></div>
+                <details id="quietRules" class="quiet-rules"></details>
+                <p class="aside" data-d="note"></p>
+            </section>
+
+            <section id="performance" class="wide" data-result tabindex="-1" aria-labelledby="perfTitle">
+                <div class="wide-head">
+                    <h2 id="perfTitle" data-a="perfTitle"></h2>
+                    <dl id="readout" class="readout"></dl>
                 </div>
+                <div id="perfChart" class="chart" tabindex="0" role="group" data-a-label="perfKeys"></div>
+                <p id="spoken" class="sr-only" aria-live="polite"></p>
+                <div class="under">
+                    <p class="hint" data-a="perfHint"></p>
+                    <div id="notes" class="notes"></div>
+                    <details class="table-view"><summary data-a="tableView"></summary><div class="scroll" tabindex="0" role="region" data-a-label="tableView"><table id="perfTable"></table></div></details>
+                </div>
+            </section>
+
+            <section id="indicators" class="wide" data-result tabindex="-1" aria-labelledby="indTitle">
+                <div class="data-head"><h2 id="indTitle" data-a="indTitle"></h2><div><p data-a="intro"></p><p data-a="sparkNote"></p></div></div>
+                <div class="ledger-box"><div id="ledger" class="ledger"></div></div>
+            </section>
+
+            <section id="risk" class="chapter risk" data-result tabindex="-1" aria-labelledby="riskTitle">
+                <div class="margin"><h2 id="riskTitle" data-a="riskTitle"></h2><p data-a="riskIntro"></p></div>
+                <div class="risk-body">
+                    <figure class="contrib"><figcaption><h3 data-a="contribTitle"></h3><p data-a="contribNote"></p></figcaption><div id="contribChart" class="chart"></div></figure>
+                    <figure class="scatter"><figcaption><h3 data-a="scatterTitle"></h3><p id="scatterNote"></p></figcaption><div id="scatterChart" class="chart"></div></figure>
+                </div>
+            </section>
+
+            <section id="diversification" class="chapter mirrored" data-result tabindex="-1" aria-labelledby="divTitle">
+                <div class="margin"><h2 id="divTitle" data-a="divTitle"></h2><div id="ringBox" class="ring-box"></div></div>
+                <div class="matrix-box"><h3 data-a="correlationTitle"></h3><p id="matrixNote" class="matrix-note"></p>
+                    <div class="scroll"><table id="matrix" class="matrix"></table></div>
+                    <p id="pair" class="pair" aria-live="polite"></p>
+                    <div class="scale" aria-hidden="true"><span>−1</span><i></i><span>0</span><i></i><span>+1</span></div>
+                </div>
+            </section>
+
+            <section id="lab" class="lab plate" data-result tabindex="-1" aria-labelledby="labTitle">
+                <div class="lab-head">
+                    <h2 id="labTitle" data-a="lab.title"></h2>
+                    <div><p data-a="lab.intro"></p><p id="labStatus" class="lab-status" role="status"></p></div>
+                    <button type="button" id="labReset" class="button quiet" data-a="lab.reset"></button>
+                </div>
+                <div id="labBody">
+                    <div class="bench">
+                        <div class="bench-text">
+                            <h3 data-a="lab.weightsTitle"></h3>
+                            <div><p id="labHint"></p><p class="sub" data-a="lab.sameScale"></p></div>
+                            <p class="bench-actions"><button type="button" id="labEqual" class="button quiet" data-a="lab.equal"></button><button type="button" id="labInitial" class="button quiet" data-a="lab.resetWeights"></button></p>
+                        </div>
+                        <figure class="bench-print"><div id="labInitialPrint" class="fingerprint"></div><figcaption data-a="lab.initial"></figcaption></figure>
+                        <figure class="bench-print"><div id="labScenario" class="fingerprint"></div><figcaption data-a="lab.scenario"></figcaption></figure>
+                    </div>
+                    <div class="loom"><div id="labWeave" class="chart weave"></div><div id="labWeights" class="doses"></div></div>
+
+                    <div class="lab-part history">
+                        <div class="lab-part-head"><p class="kind history" data-a="lab.historyTag"></p><h3 data-a="lab.effectTitle"></h3><p id="labHistoryNote"></p></div>
+                        <div class="effects-grid">
+                            <div><div id="labRows" class="swaps" role="table" data-a-label="lab.effectTitle"></div><p id="labVerdict" class="verdict"></p></div>
+                            <div><dl id="labReadout" class="readout"></dl><div id="labPaths" class="chart" tabindex="0" role="group" data-a-label="lab.pathsLabel"></div><p class="sub" id="gapFill" data-a="lab.gapFill"></p><p id="labSpoken" class="sr-only" aria-live="polite"></p></div>
+                        </div>
+                        <h3 data-a="lab.replayTitle"></h3><p id="replayNote" class="replay-note"></p>
+                        <div id="replays" class="replays"></div>
+                    </div>
+
+                    <div class="lab-part projection">
+                        <div class="lab-part-head"><p class="kind projection" data-a="lab.projectionTag"></p><h3 data-a="lab.shockTitle"></h3><p data-a="lab.projectionNote"></p></div>
+                        <div class="shock-grid">
+                            <div>
+                                <p id="shockHint" data-a="lab.shockHint"></p>
+                                <div id="presets" class="presets" role="group" data-a-label="lab.presets"></div>
+                                <div id="shockBox" class="chart shock-box"></div><p id="shockWhy" class="note" hidden></p>
+                            </div>
+                            <div>
+                                <dl id="shockResult" class="blows" aria-live="polite"></dl>
+                                <p class="sub" data-a="lab.marginNote"></p>
+                                <h4 data-a="lab.effectsTitle"></h4><p class="sub" id="effectsNote"></p><div id="effectsBox" class="chart"></div>
+                                <fieldset class="extra"><legend data-a="lab.ownTitle"></legend>
+                                    <label><span data-a="lab.ownLabel"></span><select id="ownSymbol"></select></label>
+                                    <label><span data-a="lab.ownAmount"></span><input id="ownAmount" inputmode="decimal" autocomplete="off"></label>
+                                    <label><span id="fxLabel"></span><input id="fxAmount" inputmode="decimal" autocomplete="off"></label>
+                                    <p id="shockError" class="warning" role="alert" data-a="lab.shockError" hidden></p>
+                                </fieldset>
+                            </div>
+                        </div>
+                    </div>
+                    <details class="lab-assumptions"><summary data-a="lab.assumptionsTitle"></summary><dl id="labAssumptions" class="methods"></dl></details>
+                </div>
+            </section>
+
+            <section id="quality" class="wide data-room" tabindex="-1" aria-labelledby="qualityHead" hidden>
+                <div class="data-head"><h2 id="qualityHead" data-t="qualityTitle"></h2><div><p id="dataHeadline" class="data-headline"></p><p data-t="qualityIntro"></p></div></div>
+                <dl id="facts" class="facts"></dl>
+                <div id="qualityTable" class="series-list"></div>
+                <p class="legend">
+                    <span class="item"><span class="key covered"></span><span data-t="legendCovered"></span></span>
+                    <span class="item"><span class="key gap"></span><span data-t="legendGap"></span></span>
+                    <span class="item"><span class="key outlier"></span><span data-t="legendOutlier"></span></span>
+                    <span class="item"><span class="key action"></span><span data-t="legendAction"></span></span>
+                </p>
+                <details><summary data-t="methodTitle"></summary><dl id="methods" class="methods"></dl></details>
+            </section>
+
+            <section id="portfolio" class="wide holdings-room" tabindex="-1" aria-labelledby="portHead">
+                <div class="data-head"><h2 id="portHead" data-t="portfolioTitle"></h2><p data-a="portfolioIntro"></p></div>
+                <div id="ribbon" class="ribbon" role="group" data-a-label="ribbon" hidden></div>
+                <div class="holdings-grid">
+                    <ul id="positions" class="positions"></ul>
+                    <div class="add-box">
+                        <form id="positionForm" class="add" novalidate>
+                            <label><span data-t="symbol"></span><input id="posSymbol" list="symbols" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+                            <datalist id="symbols"></datalist>
+                            <label><span data-t="shares"></span><input id="posShares" inputmode="decimal" autocomplete="off"></label>
+                            <label><span data-t="buyPrice"></span><input id="posPrice" inputmode="decimal" autocomplete="off"></label>
+                            <button type="submit" class="button" data-t="add"></button>
+                        </form>
+                        <p class="message"><span id="formMessage" role="status"></span> <button type="button" id="undo" class="link" data-a="undo" hidden></button></p>
+                        <div id="liveTools" class="tools" hidden>
+                            <p id="usage"></p><div id="quota" class="quota" aria-hidden="true"></div>
+                            <strong id="rememberedNote" class="warning" data-t="keyRemembered" hidden></strong>
+                            <button type="button" id="forgetKey" class="link" data-t="keyForget"></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="export" class="export" data-result tabindex="-1" aria-labelledby="exportTitle">
+                <div class="export-text">
+                    <h2 id="exportTitle" data-a="exports.title"></h2><p data-a="exports.intro"></p>
+                    <h3 data-a="exports.reportTitle"></h3><p data-a="exports.reportText"></p>
+                    <button type="button" id="printReport" class="button" data-a="exports.print"></button>
+                    <h3 data-a="exports.csvTitle"></h3><p data-a="exports.csvText"></p>
+                    <ul id="files" class="files"></ul><p id="fileDone" class="message" role="status"></p>
+                </div>
+                <div class="sheet" role="img" data-a-label="exports.previewLabel"><div id="sheet" class="sheet-page" inert></div></div>
             </section>
         </main>
 
-        <footer class="site-footer">
-            Données : <a href="https://www.alphavantage.co" target="_blank" rel="noopener noreferrer">Alpha Vantage</a>
-            · Projet personnel, à but éducatif : ce n'est pas un conseil financier.
+        <footer>
+            <p data-t="footer"></p>
         </footer>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
-    <script src="portfolio.js"></script>
-    <script src="demo-data.js"></script>
-    <script src="app.js"></script>
+    <div id="tip" class="tip" popover></div>
+    <div id="printRoot" class="print-root"></div>
+
+    <svg width="0" height="0" class="defs" aria-hidden="true">
+        <symbol id="monogram" viewBox="0 0 64 64"><path class="m-w" d="M5 15h15v1.600h-4.200l9.700 25.900 6.700-17.400-3.200-8.500h-4V15h14v1.600h-3.900l9.500 25.700 9.200-25.700H49.400V15H60v1.600h-3.300L43.300 51h-1.500L32.900 27.300 23.700 51h-1.500L9.200 16.600H5z"/><path class="m-s" d="M41.500 9.500C38.500 4.200 24.500 3.600 23.400 11.400 22.200 20.200 42.800 38.500 41.800 49.600 40.900 60.500 25.200 61.600 22.300 54.300"/></symbol>
+    </svg>
 </body>
 </html>

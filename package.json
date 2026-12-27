@@ -1,9 +1,12 @@
 {
   "name": "smartwealth",
-  "version": "1.0.0",
-  "description": "Tableau de bord boursier en JavaScript : recherche d'actions, graphiques, actualités et suivi de portefeuille",
+  "version": "2.0.0",
+  "description": "Portfolio analytics dashboard: data quality, risk and diversification",
   "private": true,
+  "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "validate": "python3 python/validate.py --check",
+    "start": "python3 -m http.server 8000"
   }
 }
