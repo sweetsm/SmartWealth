@@ -1,0 +1,84 @@
+@layer tokens, base, layout, components, charts, lab, report;
+
+/* Polices hébergées avec le site : aucune requête vers un tiers. */
+@font-face { font-family: 'Bodoni Moda'; font-weight: 400 900; font-display: swap; src: url('../assets/fonts/bodoni-moda.woff2') format('woff2'); }
+@font-face { font-family: 'Hanken Grotesk'; font-weight: 100 900; font-display: swap; src: url('../assets/fonts/hanken-grotesk.woff2') format('woff2'); }
+
+/* Propriétés typées : le navigateur peut alors les animer. */
+@property --sweep { syntax: '<angle>'; inherits: true; initial-value: 360deg; }
+@property --heat { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --here { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --v { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+@layer tokens {
+    :root {
+        color-scheme: light;
+        --plum: #2c1d42;
+        --amethyst: #5f3d8c;
+        --lavender: #cdbce6;
+        --lilac: #f1eaf8;
+        --ivory: #fcfafe;
+
+        --ground: var(--ivory);
+        --panel: var(--lilac);
+        --ink: var(--plum);
+        --soft: #4e3f64;
+        --line: #dccfeb;
+        --action: var(--amethyst);
+        --on-action: #ffffff;
+        --spine: var(--plum);
+        --on-spine: #f1eaf8;
+        --on-spine-soft: #cdbfe0;
+
+        --own: var(--amethyst);
+        --market: #7d728a;
+        --scenario: #b4552f;
+        --held: #008573;
+        --over: #b4552f;
+        --depth: var(--amethyst);
+        --neutral-cell: #f3eff6;
+
+        --good: #2f6650;
+        --review: #8f4a12;
+        --bad: #a02c50;
+
+        --display: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif;
+        --text: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
+
+        --step-0: 1rem;
+        --step-1: clamp(1.12rem, 1.05rem + 0.3vw, 1.3rem);
+        --step-2: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem);
+        --step-3: clamp(2rem, 1.5rem + 2vw, 3.3rem);
+        --gutter: clamp(1.15rem, 4vw, 4.5rem);
+        --section: clamp(4rem, 9vw, 8.5rem);
+        --bar: 4rem;
+    }
+
+    /* Le mode sombre inverse les rôles de la gravure : les traits éclairent, les aplats se retirent. */
+    [data-theme='dark'], .plate {
+        color-scheme: dark;
+        --ground: #170f24;
+        --panel: #21172f;
+        --ink: #f1eaf8;
+        --soft: #cabddb;
+        --line: #3b2c52;
+        --action: var(--lavender);
+        --on-action: #24183a;
+        --spine: #0e0817;
+        --on-spine-soft: #bcacd3;
+        --own: #b79be8;
+        --market: #9389a0;
+        --held: #00a39b;
+        --over: #e0835a;
+        --scenario: #f0a27e;
+        --depth: #8d6fc4;
+        --neutral-cell: #2a2038;
+        --good: #9fd6bd;
+        --review: #f3bd8a;
+        --bad: #f5a3bd;
+    }
+
+    /* La planche : l'atelier est la plaque que l'on grave, le reste de la page est l'épreuve. */
+    .plate { --ground: #24163a; --panel: #30204a; --line: #49356a; --neutral-cell: #372851; }
+    [data-theme='dark'] .plate { --ground: #1f1432; --panel: #2a1d40; --line: #45325f; }
+}

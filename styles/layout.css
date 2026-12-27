@@ -1,0 +1,119 @@
+@layer layout {
+    body { display: grid; grid-template-columns: 16.5rem minmax(0, 1fr); }
+    .page { container: page / inline-size; min-width: 0; }
+
+    /* Dos de livre : navigation verticale, avec une tranche gravée. */
+    .spine {
+        position: sticky; top: 0; z-index: 6; height: 100dvh; display: flex; flex-direction: column; gap: clamp(1rem, 3.5vh, 2.4rem);
+        padding: 1.6rem 0 1rem 1.7rem; overflow: hidden auto; scrollbar-width: none; background: var(--spine); color: var(--on-spine);
+    }
+    .mark { display: grid; gap: 0.8rem; color: inherit; text-decoration: none; }
+    .monogram { width: 3.4rem; height: 3.4rem; }
+    .m-w { fill: currentColor; }
+    .m-s { fill: none; stroke: var(--lavender); stroke-width: 2.6; stroke-linecap: round; }
+    .wordmark { font-size: 1.35rem; font-variation-settings: 'opsz' 11; }
+
+    /* Table des matières : chaque chapitre porte son chiffre, comme un numéro de page. */
+    .chapters { position: relative; display: grid; margin-right: 0; }
+    .chapters a {
+        position: relative; display: grid; grid-template-columns: 1fr auto; align-items: baseline; align-content: center; gap: 0.4rem; min-height: 40px; padding-right: 3.5rem;
+        color: var(--on-spine-soft); font-weight: 500; text-decoration: none; transition: color 0.15s, padding-left 0.25s ease-out;
+    }
+    .chapters .part { margin-top: 1.1rem; }
+    .datum { font-size: 0.88rem; font-weight: 400; opacity: 0.85; }
+    .chapters a:hover { color: #fff; }
+    .chapters a[aria-current] { padding-left: 0.35rem; color: #fff; font: 500 1.18rem/1.1 var(--display); font-variation-settings: 'opsz' 11; }
+    .chapters a[aria-current] .datum { font: 650 0.92rem/1 var(--text); opacity: 1; }
+    /* Fil gravé : droit au repos, il ondule à la hauteur du chapitre lu ou survolé. */
+    .thread { position: absolute; inset: -1rem 0 -1rem auto; width: 46px; pointer-events: none; transition: --here 0.35s cubic-bezier(0.3, 0, 0.1, 1); }
+    .thread::before, .thread::after { content: ''; position: absolute; inset: 0; background: var(--lavender); }
+    .thread::before {
+        opacity: 0.5; -webkit-mask: repeating-linear-gradient(to right, #000 0 1px, transparent 1px 3.6px) center / 15px 100% no-repeat; mask: repeating-linear-gradient(to right, #000 0 1px, transparent 1px 3.6px) center / 15px 100% no-repeat;
+        clip-path: polygon(0 0, 100% 0, 100% calc(var(--here) - 37px), 0 calc(var(--here) - 37px), 0 calc(var(--here) + 69px), 100% calc(var(--here) + 69px), 100% 100%, 0 100%);
+    }
+    .thread::after { -webkit-mask: url('../assets/thread.svg') center calc(var(--here) - 39px) / 46px 110px no-repeat; mask: url('../assets/thread.svg') center calc(var(--here) - 39px) / 46px 110px no-repeat; }
+
+    .controls { display: flex; gap: 0.3rem; margin-top: auto; margin-left: -0.7rem; }
+    .controls button { display: grid; place-items: center; min-width: 44px; min-height: 44px; font-weight: 650; }
+    .controls svg { width: 1.35rem; }
+    .controls circle { fill: none; stroke: currentColor; stroke-width: 1.6; }
+    .controls path { fill: currentColor; }
+    .spine :focus-visible { outline-color: var(--lavender); }
+
+    /* Origine des données : bande gravée « spécimen » en démonstration, bande pleine en réel. */
+    .source { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 2rem; padding: 0.5rem var(--gutter); font-weight: 500; }
+    [data-source='demo'] .source { position: relative; background: var(--panel); isolation: isolate; }
+    [data-source='demo'] .source::before {
+        content: ''; position: absolute; inset: 0; z-index: -1; background: var(--action); opacity: 0.16;
+        -webkit-mask: url('../assets/engraving.svg') left center / auto 100%; mask: url('../assets/engraving.svg') left center / auto 100%;
+        clip-path: polygon(80% 0, 100% 0, 100% 100%, 77% 100%);
+    }
+    [data-source='live'] .source { background: var(--held); color: #fff; }
+    [data-theme='dark'][data-source='live'] .source { background: #00564f; }
+    .modes { display: flex; gap: 1.2rem; }
+    .modes button { min-height: 44px; border-block: 2px solid transparent; font-weight: 500; }
+    .modes button[aria-pressed='true'] { border-bottom-color: currentColor; font-weight: 700; }
+
+    .toolbar {
+        position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 0.6rem 2rem; min-height: var(--bar);
+        padding-inline: var(--gutter); border-bottom: 1px solid var(--line); background: var(--ground);
+    }
+
+    /* Un lien du menu amène au titre, pas à la marge qui le précède. */
+    main > section { padding: var(--section) var(--gutter) 0; scroll-margin-top: calc(var(--section) * -0.6); }
+    main > .hero { scroll-margin-top: 12rem; }
+    main > .lab { scroll-margin-top: -1.5rem; }
+
+    /* Ouverture : l'empreinte déborde, le texte tient le tiers gauche. */
+    main > .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.5rem clamp(1rem, 3vw, 3rem); align-items: start; padding-top: clamp(1.8rem, 4vw, 3.5rem); }
+    .hero-text { position: relative; z-index: 1; padding-top: clamp(0rem, 4cqw, 4rem); }
+    .print { min-width: 0; }
+
+    /* Clé demandée : le formulaire prend la place de l'empreinte, encore vide. */
+    .hero:has(> .connect:not([hidden])) > .print { display: none; }
+    .hero:has(> .connect:not([hidden])) > .hero-text, .hero > .connect { grid-column: 1 / -1; }
+    .hero:has(> .connect:not([hidden])) .statement { max-width: 24ch; }
+
+    main > .decision { padding-top: clamp(2.5rem, 6vw, 5rem); }
+
+    .chapter { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 2rem clamp(2rem, 5cqw, 5rem); align-items: start; }
+    .chapter.mirrored { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .chapter.mirrored .margin { order: 2; }
+    .margin { display: grid; gap: 1rem; }
+    .margin p { max-width: 38ch; color: var(--soft); }
+    .chapter:not(.mirrored) .margin { position: sticky; top: calc(var(--bar) + 2rem); }
+
+    footer { display: grid; gap: 0.4rem; margin-top: var(--section); padding: 2rem var(--gutter) 3rem; border-top: 1px solid var(--line); color: var(--soft); }
+
+    @container page (max-width: 62rem) {
+        .chapter, .chapter.mirrored { grid-template-columns: minmax(0, 1fr); }
+        .chapter.mirrored .margin { order: 0; }
+        .chapter:not(.mirrored) .margin { position: static; }
+        .margin p { max-width: 62ch; }
+    }
+
+    /* Petit écran : le dos devient un bandeau, et les sections passent sous le pouce. */
+    @media (max-width: 60rem) {
+        body { display: block; padding-bottom: calc(3.6rem + env(safe-area-inset-bottom)); }
+        .spine { position: static; height: auto; flex-direction: row; align-items: center; padding: 0.5rem var(--gutter); overflow: visible; }
+        .mark { grid-auto-flow: column; align-items: center; gap: 0.7rem; }
+        .monogram { width: 2.3rem; height: 2.3rem; }
+        .wordmark { font-size: 1.2rem; }
+        .controls { margin: 0 -0.6rem 0 auto; }
+        .chapters {
+            position: fixed; inset: auto 0 0; z-index: 8; display: flex; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+            padding: 0 0.6rem env(safe-area-inset-bottom); background: var(--spine);
+        }
+        .chapters::-webkit-scrollbar { display: none; }
+        .chapters a, .chapters a[aria-current] { flex: none; display: flex; min-height: 3.6rem; margin: 0; padding: 0 0.85rem; align-items: center; font: 500 1rem/1.2 var(--text); }
+        .chapters a[aria-current] { font-weight: 700; box-shadow: inset 0 3px var(--lavender); }
+        .chapters a.part { margin: 0; }
+        .datum, .thread { display: none; }
+        .toolbar { justify-content: space-between; gap: 0 0.3rem; }
+        [data-source='demo'] .source::before { clip-path: polygon(86% 0, 100% 0, 100% 46%, 82% 46%); }
+    }
+    @media (max-width: 48rem) {
+        main > .hero { grid-template-columns: minmax(0, 1fr); }
+        .hero-text { padding-top: 0; }
+    }
+}

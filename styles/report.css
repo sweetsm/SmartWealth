@@ -1,0 +1,68 @@
+@layer report {
+    .print-root { display: none; }
+
+    /* Le rapport garde les couleurs du papier, même en mode sombre. */
+    .report {
+        --ground: #ffffff; --panel: #f1eaf8; --ink: #2c1d42; --soft: #4e3f64; --line: #dccfeb; --action: #5f3d8c; --own: #5f3d8c; --market: #7d728a;
+        --over: #b4552f; --depth: #5f3d8c; --held: #008573; --scenario: #b4552f; --bad: #a02c50;
+        width: 660px; background: #fff; color: var(--ink); font-size: 14.5px; line-height: 1.45;
+    }
+    .report h1 { font-size: 37px; letter-spacing: -0.02em; }
+    .report h2 { font-size: 27px; }
+    .report h3 { font-size: 19px; }
+    .report .sub { font-size: 13.5px; }
+    .report-cover { display: grid; grid-template-columns: 1fr auto; gap: 16px 20px; align-items: center; }
+    .report-cover h1, .report-facts { grid-column: 1 / -1; }
+    .report-brand { display: flex; align-items: center; gap: 12px; color: var(--ink); }
+    .report-brand .monogram { width: 44px; height: 44px; }
+    .report-brand .m-s { stroke: #a98be0; }
+    .report-nature { padding: 7px 12px; border: 1.5px solid currentColor; font-weight: 700; }
+    .report-nature.demo { color: var(--over); }
+    .report-nature.live { color: #00695c; }
+    .report-facts { display: grid; grid-template-columns: 1.4fr 1.4fr 1fr; gap: 10px 20px; padding-block: 12px; border-block: 2px solid var(--ink); }
+    .report-facts dt { color: var(--soft); font-weight: 400; }
+    .report-facts dd { font-weight: 650; }
+    .report-overview { display: grid; grid-template-columns: 1fr 290px; gap: 10px; align-items: center; margin-top: 8px; }
+    .report-overview > div { display: grid; gap: 8px; }
+    .report-lead { font: 500 21px/1.2 var(--display); font-variation-settings: 'opsz' 11; }
+    .report-figure { color: var(--action); font: 500 76px/0.95 var(--display); font-variation-settings: 'opsz' 20; letter-spacing: -0.05em; white-space: nowrap; }
+    /* Pas de grille ici : les tableaux y seraient mal coupés d'une page à l'autre. */
+    .report-part { margin-top: 26px; }
+    .report-part > * + * { margin-top: 12px; }
+    .report-table { width: 100%; border-collapse: collapse; }
+    .report-table :is(th, td) { padding: 4.5px 0 4.5px 12px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: baseline; }
+    .report-table :is(th, td):first-child { padding-left: 0; text-align: left; }
+    .report-table thead th { border-bottom: 2px solid var(--ink); }
+    .report-table tbody th { font-weight: 500; }
+    .report-finding { display: grid; grid-template-columns: 130px 1fr; gap: 18px; padding-block: 12px; border-top: 1px solid var(--line); }
+    .report-finding .finding-figure { font-size: 29px; }
+    .report-finding .finding-figure span { display: block; font: 400 14px/1.3 var(--text); letter-spacing: 0; }
+    .report-finding > div { display: grid; gap: 4px; }
+    .report-evidence { font-weight: 600; }
+    .report-prints { display: grid; justify-items: center; grid-template-columns: 1fr 1fr; text-align: center; font-weight: 650; }
+    .report-projection { display: grid; gap: 8px; margin-top: 10px; padding: 14px 16px; border: 1.5px dashed var(--scenario); }
+    .report-list { display: grid; gap: 6px; padding-left: 18px; list-style: disc; }
+
+    /* Aperçu : la vraie première page, réduite. */
+    .sheet { position: sticky; top: calc(var(--bar) + 2rem); container: sheet / inline-size; aspect-ratio: 8.5 / 11; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px var(--line), 10px 10px 0 var(--panel); }
+    .sheet-page { width: 660px; padding: 50px; box-sizing: content-box; transform-origin: 0 0; scale: 0.6; }
+    @supports (scale: calc(100cqw / 760px)) { .sheet-page { scale: calc(100cqw / 760px); } }
+
+    @media print {
+        .printing body { display: block; padding: 0; background: #fff; }
+        .printing body > :not(.print-root, .defs) { display: none !important; }
+        .printing .print-root { display: block; }
+        .report { width: auto; max-width: 660px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+        /* Aucune phrase, ligne ou figure n'est partagée entre deux pages. */
+        .report :is(p, li, dl, figure, h1, h2, h3), .report-finding, .report-table tr, .report-table.short, .report-projection, .report-prints, .report-overview, .report .chart { break-inside: avoid; }
+        .report :is(h2, h3), .report .kind, .report-table thead, .report h2 + .sub { break-after: avoid; }
+        .report.demo-fr { page: demo-fr; } .report.demo-en { page: demo-en; } .report.live-fr { page: live-fr; } .report.live-en { page: live-en; }
+    }
+}
+
+/* La nature des données est répétée sur chaque page, quand le navigateur imprime les marges. */
+@page { size: letter; margin: 17mm 18mm 18mm; @bottom-right { content: counter(page) ' / ' counter(pages); font: 9pt sans-serif; color: #4e3f64; } }
+@page demo-fr { @bottom-left { content: 'SmartWealth. Données simulées, sociétés fictives.'; font: 9pt sans-serif; color: #4e3f64; } }
+@page demo-en { @bottom-left { content: 'SmartWealth. Simulated data, fictional companies.'; font: 9pt sans-serif; color: #4e3f64; } }
+@page live-fr { @bottom-left { content: 'SmartWealth. Données réelles, Alpha Vantage.'; font: 9pt sans-serif; color: #4e3f64; } }
+@page live-en { @bottom-left { content: 'SmartWealth. Real data, Alpha Vantage.'; font: 9pt sans-serif; color: #4e3f64; } }

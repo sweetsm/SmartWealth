@@ -1,0 +1,151 @@
+@layer charts {
+    .chart { min-width: 0; }
+    .chart svg, .fingerprint svg { display: block; max-width: 100%; }
+    .chart text, .fingerprint text { fill: var(--ink); font-family: var(--text); font-size: 14.5px; }
+    .tick, .axis-name { fill: var(--soft) !important; font-size: 13.5px !important; }
+    .grid { stroke: var(--line); }
+    .axis { stroke: var(--soft); }
+
+    /* Empreinte */
+    .fingerprint { display: grid; justify-items: center; }
+    /* Au survol, le pétale se soulève de la planche. */
+    .petal { cursor: pointer; transition: opacity 0.2s, scale 0.25s ease-out; }
+    @media (hover: hover) { .petal:hover { scale: 1.025; } }
+    /* Ton continu : il glisse vers l'ocre quand le risque dépasse le poids. */
+    .petal, .contribution { --tone: var(--action); --tone: color-mix(in oklch, var(--over) calc(var(--heat) * 100%), var(--action)); }
+    .petal-fill { fill: color-mix(in oklch, var(--tone) 13%, var(--ground)); }
+    .petal-lines { fill: none; stroke: var(--tone); stroke-width: 0.85; stroke-linejoin: round; }
+    .petal-edge { fill: none; stroke: var(--tone); stroke-width: 1.6; }
+    :is([data-theme='dark'], .plate) .petal-fill { fill: color-mix(in oklch, var(--tone) 7%, var(--ground)); }
+    :is([data-theme='dark'], .plate) .petal-lines { stroke: color-mix(in oklch, var(--tone) 82%, white); stroke-width: 0.8; }
+    .neutral-ring { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-dasharray: 0.1 6; stroke-linecap: round; pointer-events: none; }
+    .core { fill: none; stroke: var(--line); }
+    .chord { fill: none; stroke: var(--action); stroke-width: 0.8; opacity: 0.55; transition: opacity 0.2s; }
+    .chord.negative { stroke: var(--held); }
+    .petal-name { font-size: 15.5px !important; font-weight: 650; transition: opacity 0.2s; pointer-events: none; }
+    .petal-weight { font-weight: 400; fill: var(--soft); }
+    .following .fingerprint :is(.petal, .petal-name):not(.lit) { opacity: 0.24; }
+    .following .segment:not(.lit) { opacity: 0.4; }
+    .following .chord:not(.lit) { opacity: 0.07; }
+    .following .chord.lit { opacity: 0.95; }
+
+    /* Une seule fois à l'arrivée : la gravure se trace dans le sens des aiguilles. */
+    @media (prefers-reduced-motion: no-preference) {
+        .fingerprint.arriving {
+            -webkit-mask: conic-gradient(#000 var(--sweep), transparent calc(var(--sweep) + 0.1deg)); mask: conic-gradient(#000 var(--sweep), transparent calc(var(--sweep) + 0.1deg));
+            animation: engrave 1.1s cubic-bezier(0.5, 0, 0.2, 1);
+        }
+        .busy .blank circle { stroke-dasharray: 18 7; animation: turn 9s linear infinite; }
+        .busy .blank circle:nth-child(even) { animation-direction: reverse; }
+    }
+    @keyframes engrave { from { --sweep: 0deg; } to { --sweep: 360deg; } }
+    @keyframes turn { to { stroke-dashoffset: -100; } }
+    .blank circle { fill: none; stroke: var(--lavender); stroke-width: 1.2; }
+    [data-theme='dark'] .blank circle { stroke: #55427a; }
+
+    /* Performance */
+    .wide-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 3rem; margin-bottom: 1.2rem; }
+    .readout { display: flex; flex-wrap: wrap; gap: 0.5rem clamp(1.1rem, 2.6cqw, 2.4rem); }
+    .read { min-width: 5.4rem; padding-top: 0.35rem; border-top: 3px solid var(--key, transparent); }
+    .read.portfolio { --key: var(--own); } .read.reference { --key: var(--market); } .read.held { --key: var(--held); }
+    .read.week { min-width: 7.6rem; }
+    .read dt { color: var(--soft); font-size: 1rem; font-weight: 500; }
+    .read dd { font-size: 1.25rem; font-weight: 650; line-height: 1.3; }
+    #perfChart { cursor: crosshair; touch-action: pan-y; }
+    .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .line.portfolio { stroke: var(--own); stroke-width: 2.8; }
+    .line.reference { stroke: var(--market); }
+    .line.held { stroke: var(--held); }
+    .line.thin { stroke-width: 1.2; }
+    .depth-line { stroke: var(--depth); stroke-width: 1.6; }
+    .zone { fill: var(--depth); }
+    .z0 { fill-opacity: 0.16; } .z1 { fill-opacity: 0.36; } .z2 { fill-opacity: 0.62; } .z3 { fill-opacity: 0.9; }
+    .fall-band { fill: var(--panel); }
+    .rebalance { stroke: var(--soft); }
+    .panel-title { font-weight: 650; }
+    .event circle { fill: var(--ground); stroke: var(--ink); stroke-width: 2; }
+    .event line { stroke: var(--soft); }
+    .event text { font-weight: 650; paint-order: stroke; stroke: var(--ground); stroke-width: 4px; stroke-linejoin: round; }
+    .event.odd circle { stroke: var(--over); }
+    .end line { stroke-width: 3; }
+    .end.portfolio line { stroke: var(--own); } .end.reference line { stroke: var(--market); } .end.held line { stroke: var(--held); }
+    .end-value { font-size: 16px !important; font-weight: 650; }
+    .end-name { fill: var(--soft) !important; }
+    .cursor line { stroke: var(--ink); }
+    .cursor circle { fill: var(--own); stroke: var(--ground); stroke-width: 2; }
+    .cursor .reference { fill: var(--market); } .cursor .held { fill: var(--held); } .cursor .depth { fill: var(--depth); }
+    .under { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0.5rem clamp(2rem, 5cqw, 5rem); margin-top: 1.4rem; }
+    .hint { max-width: 46ch; color: var(--soft); }
+    .notes { display: grid; gap: 0.7rem; max-width: 72ch; }
+    .assumptions { font-weight: 600; }
+    .table-view { grid-column: 1 / -1; }
+
+    /* Petites courbes */
+    .spark { display: block; width: 100%; max-width: 13rem; }
+    .spark path { fill: none; stroke-width: 1.8; stroke-linejoin: round; }
+    .spark-line { stroke: var(--own); }
+    .spark-second { stroke: var(--market); stroke-width: 1.2 !important; }
+    .spark .spark-fill { fill: var(--depth); fill-opacity: 0.25; }
+    .spark-zero { stroke: var(--line); stroke-width: 1.2; }
+    .spark-end { fill: var(--own); }
+
+    /* Risque */
+    .risk-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3.5rem clamp(1.5rem, 4cqw, 4rem); }
+    .risk figcaption { display: grid; gap: 0.5rem; margin-bottom: 1.2rem; }
+    .risk figcaption p, .matrix-note { max-width: 48ch; color: var(--soft); }
+    .hit { fill: transparent; }
+    .contribution, .dot[data-symbol] { cursor: pointer; }
+    .contribution, .dot { transition: opacity 0.2s; }
+    .row-name, .row-value { font-weight: 650; paint-order: stroke; stroke: var(--ground); stroke-width: 5px; stroke-linejoin: round; }
+    .row-value { font-weight: 500 !important; }
+    .weight-mark { stroke: var(--ink); stroke-width: 2.5; }
+    .link { stroke-width: 3; }
+    .contribution .link { stroke: var(--tone); }
+    .share-mark { fill: var(--tone); stroke: var(--ground); stroke-width: 2; }
+    .market-line { stroke: var(--own); stroke-width: 1.5; }
+    .dot .mark { fill: color-mix(in oklch, var(--action) 22%, transparent); stroke: var(--action); stroke-width: 1.6; }
+    .dot.reference .mark { fill: var(--market); stroke: var(--ground); }
+    .dot.portfolio .mark { fill: var(--own); stroke: var(--ground); stroke-width: 2; }
+    .dot-name { font-weight: 600; paint-order: stroke; stroke: var(--ground); stroke-width: 4px; stroke-linejoin: round; }
+    .following :is(.contribution, .dot[data-symbol]):not(.lit) { opacity: 0.25; }
+    .following .dot.lit .mark { fill: var(--held); stroke: var(--ground); }
+
+    /* Corrélations : sarcelle vers le négatif, améthyste vers le positif, neutre à zéro. */
+    .matrix-box { display: grid; gap: 1rem; min-width: 0; }
+    .matrix { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
+    .matrix th { padding: 0.3rem; font-size: 1rem; font-weight: 650; overflow-wrap: anywhere; }
+    .matrix tbody th { width: 6.2rem; padding-left: 0; text-align: left; }
+    .matrix tfoot th { font-weight: 500; color: var(--soft); }
+    .matrix td { padding: 0; }
+    .cell { width: 100%; min-height: clamp(44px, 7.5cqw, 84px); --pole: var(--amethyst); background: var(--neutral-cell); background: color-mix(in oklch, var(--pole) calc(var(--v) * 100%), var(--neutral-cell)); font-weight: 600; transition: --v 0.3s, opacity 0.2s; }
+    .cell.negative { --pole: var(--held); }
+    .cell.strong { color: #fff; }
+    [data-theme='dark'] .cell { --pole: #b18be6; }
+    [data-theme='dark'] .cell.negative { --pole: #00a39b; }
+    [data-theme='dark'] .cell.strong { color: #170f24; }
+    .cell:is(:hover, :focus-visible) { outline: 2px solid var(--ink); outline-offset: 1px; }
+    .matrix:has(.cell:hover) td:not(:hover) .cell { opacity: 0.55; }
+    .following .matrix td[data-symbol]:not(.lit) .cell { opacity: 0.3; }
+    .pair { min-height: 3.1em; max-width: 54ch; font-size: var(--step-1); font-weight: 600; line-height: 1.4; }
+    .empty .scale, .empty .pair { display: none; }
+    .scale { display: grid; grid-template-columns: auto 1fr auto 1fr auto; align-items: center; gap: 0.6rem; max-width: 22rem; color: var(--soft); font-size: 1rem; }
+    .scale i { height: 8px; background: linear-gradient(to right in oklch, var(--held), var(--neutral-cell)); }
+    .scale i + span + i { background: linear-gradient(to right in oklch, var(--neutral-cell), var(--amethyst)); }
+    [data-theme='dark'] .scale i + span + i { background: linear-gradient(to right in oklch, var(--neutral-cell), #b18be6); }
+
+    .ring-box { display: grid; gap: 0.5rem; }
+    .ring-wrap { position: relative; width: min(100%, 15.5rem); margin-top: 0.8rem; }
+    .ring path { fill: none; stroke-width: 13; }
+    .ring-track { stroke: var(--line); }
+    .ring-fill { stroke: var(--action); }
+    .ring-value { position: absolute; inset: 0; display: grid; place-items: center; font: 500 3.9rem/1 var(--display); letter-spacing: -0.04em; font-variation-settings: 'opsz' 12; }
+    .ring-text { color: var(--ink) !important; font-size: var(--step-1); font-weight: 600; }
+
+    @container page (max-width: 62rem) { .risk-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+    @container page (max-width: 48rem) {
+        .risk-body, .under { grid-template-columns: minmax(0, 1fr); }
+        .matrix tbody th { width: 4.4rem; }
+        .read, .read.week { min-width: 0; }
+        .read dd { font-size: 1.1rem; }
+    }
+}

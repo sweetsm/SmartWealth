@@ -1,0 +1,45 @@
+@layer base {
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+
+    html { scroll-padding-top: calc(var(--bar) + 1.5rem); -webkit-text-size-adjust: 100%; }
+    body { background: var(--ground); color: var(--ink); font: 400 var(--step-0)/1.55 var(--text); font-variant-numeric: tabular-nums; }
+
+    h1, h2, h3, .wordmark { font-family: var(--display); font-weight: 500; line-height: 1.1; text-wrap: balance; font-variation-settings: 'opsz' 13; }
+    h2 { font-size: var(--step-3); letter-spacing: -0.015em; }
+    h3 { font-size: var(--step-2); font-variation-settings: 'opsz' 11; }
+    p { text-wrap: pretty; }
+    strong, dt { font-weight: 650; }
+    ul { list-style: none; }
+
+    a { color: var(--action); text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+    a:hover { text-decoration-thickness: 2px; }
+
+    button, input, select { font: inherit; color: inherit; }
+    button, summary, select { cursor: pointer; }
+    button { border: 0; background: none; touch-action: manipulation; }
+
+    input, select {
+        min-height: 44px; width: 100%; padding: 0 0.1rem; border: 0; border-bottom: 1px solid var(--soft); border-radius: 0;
+        background: transparent;
+    }
+    select {
+        padding-right: 1.4rem; appearance: none; -webkit-appearance: none; background: linear-gradient(45deg, transparent 50%, currentColor 50%) right 0.42rem center / 0.42rem 0.42rem no-repeat, linear-gradient(-45deg, transparent 50%, currentColor 50%) right 0 center / 0.42rem 0.42rem no-repeat;
+    }
+    select option { background: var(--ground); color: var(--ink); }
+    input[aria-invalid='true'] { border-color: var(--bad); }
+    input[type='checkbox'] { width: 1.15rem; min-height: 1.15rem; accent-color: var(--action); }
+
+    :focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
+    section:focus { outline: none; }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .defs { position: absolute; }
+    .skip { position: fixed; top: -6rem; left: 1rem; z-index: 20; padding: 0.7rem 1rem; background: var(--action); color: var(--on-action); }
+    .skip:focus { top: 1rem; }
+
+    @media (prefers-reduced-motion: no-preference) {
+        html { scroll-behavior: smooth; }
+    }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.22s; }
+}

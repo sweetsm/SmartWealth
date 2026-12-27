@@ -1,0 +1,136 @@
+@layer lab {
+    /* La planche occupe toute la largeur : on quitte la lecture pour l'établi. */
+    main > .lab { position: relative; margin-top: var(--section); padding-block: clamp(4rem, 8vw, 7.5rem) clamp(3rem, 6vw, 6rem); background: var(--ground); color: var(--ink); isolation: isolate; }
+    .lab::before {
+        content: ''; position: absolute; inset: 0 0 auto; height: 40px; background: var(--action); opacity: 0.5;
+        -webkit-mask: url('../assets/engraving.svg') 0 0 / 100px 40px; mask: url('../assets/engraving.svg') 0 0 / 100px 40px;
+    }
+    .lab-head { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr) auto; gap: 1rem clamp(1.5rem, 4cqw, 4rem); align-items: end; }
+    .lab-head h2 { font-size: clamp(2.6rem, 7cqw, 5.8rem); letter-spacing: -0.035em; line-height: 0.98; font-variation-settings: 'opsz' 18; }
+    .lab-head p { max-width: 46ch; font-size: var(--step-1); line-height: 1.45; }
+    .lab-status { margin-top: 0.6rem; color: var(--action); font-weight: 600; }
+
+    /* Les deux empreintes, puis la trame qui les relie. */
+    .bench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem clamp(0.5rem, 2cqw, 2rem); margin-top: 3.5rem; }
+    .bench-print figcaption { margin-top: 0.4rem; text-align: center; font: 500 var(--step-2)/1.1 var(--display); font-variation-settings: 'opsz' 11; }
+    .bench-print:first-child figcaption { color: var(--soft); }
+    .bench-text { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr) auto; gap: 0.8rem clamp(1.5rem, 4cqw, 4rem); align-items: start; padding-top: 1.6rem; border-top: 3px solid var(--action); }
+    .bench-text p { max-width: 62ch; }
+    .bench-actions { display: grid; gap: 0.6rem; }
+    .handle { cursor: grab; touch-action: none; outline: none; }
+    .handle:active { cursor: grabbing; }
+    .handle-hit { fill: transparent; stroke: transparent; stroke-width: 22; }
+    circle.handle-hit { stroke: none; }
+    .handle-line { stroke: var(--ink); stroke-width: 1.5; }
+    .handle-knob { fill: var(--ground); stroke: var(--ink); stroke-width: 2.5; transition: r 0.15s ease-out, fill 0.15s; }
+    .handle:is(:hover, :focus) .handle-knob { r: 11px; fill: var(--scenario); }
+    .handle:focus-visible .handle-knob { stroke: #fff; stroke-width: 4; }
+
+    .loom { margin-top: 2rem; }
+    .strand .threads { fill: none; stroke: var(--action); stroke-width: 1; opacity: 0.55; transition: opacity 0.2s; }
+    .strand rect { fill: var(--action); }
+    .strand.more :is(.threads) { stroke: var(--scenario); opacity: 0.9; }
+    .strand.more rect { fill: var(--scenario); }
+    .strand.less .threads { opacity: 0.35; }
+    .following .lab :is(.strand, .dose, .effect):not(.lit) { opacity: 0.3; }
+    .doses { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 1rem 1.5rem; margin-top: 1rem; }
+    .dose { display: grid; gap: 0.1rem; transition: opacity 0.2s; }
+    .dose-name { font-weight: 650; }
+    .dose-field { display: flex; align-items: baseline; gap: 0.3rem; border-bottom: 1px solid var(--soft); }
+    .dose-field:focus-within { border-color: var(--scenario); }
+    .dose input { border: 0; font-size: 1.7rem; font-weight: 600; letter-spacing: -0.02em; }
+    .dose .more { color: var(--scenario); font-weight: 600; }
+    .dose .less { color: var(--ink); font-weight: 600; }
+
+    /* Passé rejoué en trait plein, projection en pointillé : la nature du résultat se voit avant de se lire. */
+    .lab-part { margin-top: clamp(3rem, 6vw, 5.5rem); padding-top: 1.6rem; border-top: 3px solid var(--action); }
+    .lab-part.projection { border-top-style: dashed; border-color: var(--scenario); }
+    .lab-part-head { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 0.6rem clamp(1.5rem, 4cqw, 4rem); align-items: start; margin-bottom: 2rem; }
+    .lab-part-head h3 { font-size: clamp(1.9rem, 4.4cqw, 3.4rem); letter-spacing: -0.025em; }
+    .lab-part-head p:last-child { max-width: 56ch; }
+    .kind { grid-column: 1 / -1; justify-self: start; font-weight: 700; }
+    .kind.history { color: var(--action); }
+    .kind.projection { color: var(--scenario); }
+    .effects-grid, .shock-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.5rem clamp(1.5rem, 4cqw, 4rem); }
+    .shock-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+
+    .swaps { display: grid; grid-template-columns: minmax(8rem, 1fr) repeat(3, auto); column-gap: 1.3rem; }
+    .swap { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; padding-block: 0.6rem; border-bottom: 1px solid var(--line); }
+    .swap > :not(:first-child) { text-align: right; }
+    .swap-head { border-bottom: 2px solid var(--ink); font-weight: 650; }
+    .swap-to { font-size: 1.15rem; font-weight: 650; }
+    .swap-change { color: var(--soft); }
+    .swap.moved .swap-change { color: var(--scenario); font-weight: 600; }
+    .swap:not(.swap-head):hover { background: var(--panel); }
+    .verdict { max-width: 56ch; margin-top: 1.2rem; padding-left: 1rem; border-left: 3px solid var(--action); font-weight: 600; }
+
+    .line.before { stroke: var(--own); stroke-width: 2.2; }
+    .line.after { stroke: var(--scenario); stroke-width: 2.8; }
+    .line.thin { stroke-width: 1.4; }
+    .line.projected { stroke-dasharray: 7 5; }
+    .rungs { fill: none; stroke: var(--scenario); stroke-width: 0.8; opacity: 0.55; }
+    #labPaths { cursor: crosshair; touch-action: pan-y; }
+    .end.before line { stroke: var(--own); } .end.after line { stroke: var(--scenario); }
+    .cursor .before { fill: var(--own); } .cursor .after { fill: var(--scenario); }
+    .read.before { --key: var(--own); } .read.after { --key: var(--scenario); }
+    .lab .readout { margin-bottom: 0.8rem; }
+
+    .presets { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block: 1rem; }
+    .presets button { min-width: 4.4rem; min-height: 44px; padding: 0 1rem; border: 1px solid var(--soft); font-weight: 600; transition: background-color 0.15s; }
+    .presets button:hover { background: var(--panel); }
+    .presets button[aria-pressed='true'] { border-color: var(--scenario); background: var(--scenario); color: #24163a; }
+    .shock-box { cursor: ew-resize; touch-action: pan-y; }
+    .fan { stroke: none; opacity: 0.2; }
+    .fan.before { fill: var(--own); } .fan.after { fill: var(--scenario); }
+    .grip { outline: none; }
+    .grip-hit { stroke: transparent; stroke-width: 44; }
+    .grip-line { stroke: var(--ink); stroke-width: 1.5; }
+    .grip-knob { fill: var(--ink); transition: fill 0.15s; }
+    .shock-box:hover .grip-knob, .grip:focus .grip-knob { fill: var(--scenario); }
+    .grip:focus-visible .grip-line { stroke-width: 4; }
+    .grip-dot { stroke: var(--ground); stroke-width: 2; }
+    .grip-dot.before { fill: var(--own); } .grip-dot.after { fill: var(--scenario); }
+    .grip-value { font-size: 16px !important; font-weight: 650; paint-order: stroke; stroke: var(--ground); stroke-width: 5px; stroke-linejoin: round; }
+    .blows { display: flex; flex-wrap: wrap; gap: 1rem 2.4rem; }
+    .blow dt { font-weight: 500; }
+    .blow dd { font: 500 clamp(2.4rem, 5.4cqw, 4.2rem)/1.05 var(--display); font-variation-settings: 'opsz' 16; letter-spacing: -0.04em; }
+    .blow dd .sub { font: 400 1rem/1.4 var(--text); letter-spacing: 0; }
+    .blow.after dd { color: var(--scenario); }
+    .shock-grid h4 { margin-top: 1.8rem; font: 500 var(--step-2)/1.2 var(--display); font-variation-settings: 'opsz' 11; }
+    .effect { transition: opacity 0.2s; }
+    .effect .threads { fill: none; stroke: var(--scenario); stroke-width: 2; }
+    .effect.alone .threads { stroke: var(--own); }
+    .effect .weight-mark { stroke: var(--own); stroke-width: 3; }
+    .extra { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem 1.4rem; align-items: end; margin-top: 1.6rem; border: 0; }
+    .extra legend { margin-bottom: 0.4rem; font-weight: 650; }
+    .extra label:nth-of-type(3), .extra .warning { grid-column: 1 / -1; }
+
+    .history > h3 { margin-top: 3.5rem; }
+    .replay-note { max-width: 70ch; margin-top: 0.5rem; }
+    .replays { display: grid; grid-template-columns: 1fr 1.25fr 1.6fr; gap: 2rem clamp(1.5rem, 4cqw, 3.5rem); margin-top: 1.4rem; }
+    .replay-item h4 { font: 500 var(--step-2)/1.2 var(--display); font-variation-settings: 'opsz' 11; }
+    .replay-item .chart { margin-top: 0.7rem; }
+    .replay rect { fill: var(--market); } .replay.before rect { fill: var(--own); } .replay.after rect { fill: var(--scenario); }
+    .lab-assumptions { margin-top: 3rem; }
+
+    @container page (max-width: 66rem) {
+        .bench-text { grid-template-columns: minmax(0, 1fr); }
+        .bench-actions { display: flex; flex-wrap: wrap; }
+        .lab-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
+        .lab-head .button { justify-self: start; }
+    }
+    @container page (max-width: 56rem) {
+        .effects-grid, .shock-grid, .lab-part-head, .replays { grid-template-columns: minmax(0, 1fr); }
+    }
+    @container page (max-width: 40rem) {
+        /* Sur téléphone, la planche que l'on manipule passe devant, la référence reste en petit. */
+        .bench { grid-template-columns: minmax(0, 1fr); }
+        .bench-print + .bench-print { grid-row: 2; }
+        .bench-text { grid-row: 1; }
+        .doses { grid-template-columns: 1fr 1fr; }
+        .swaps { column-gap: 0.7rem; grid-template-columns: minmax(0, 1fr) repeat(3, auto); }
+        .swap-to { font-size: 1rem; }
+        .extra { grid-template-columns: minmax(0, 1fr); }
+        .extra > * { grid-column: 1 !important; }
+    }
+}
